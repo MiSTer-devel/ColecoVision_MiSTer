@@ -1,14 +1,86 @@
-# [Colecovision](https://en.wikipedia.org/wiki/ColecoVision) and [Sega SG-1000](https://en.wikipedia.org/wiki/SG-1000) for [MiSTer Platform](https://github.com/MiSTer-devel/Main_MiSTer/wiki)
+# [ColecoVision](https://en.wikipedia.org/wiki/ColecoVision) and [Sega SG-1000](https://en.wikipedia.org/wiki/SG-1000) for [MiSTer Platform](https://github.com/MiSTer-devel/Main_MiSTer/wiki)
 
-### Installation
-* Copy the *.rbf file to the root of the system SD card.
-* Place ROMs into Coleco folder
+## General description
 
-### Supported Filetypes
- * .col/.bin/.rom files for Coleco system
- * .sg files for SG-1000 system
+The ColecoVision is an 8-bit home video game console released by Coleco in 1982, built around a
+Zilog Z80 CPU and a Texas Instruments TMS9928A video chip. It became known for near-arcade-accurate
+ports of contemporary coin-op titles (Donkey Kong, Zaxxon, Turbo) and for its 12-key numeric keypad
+controller, which many games used at start-up to select difficulty or game variant.
 
-### Save states (8 slots)
+This core also supports the **Sega SG-1000**, Sega's first console, which shares closely related
+hardware (same CPU/video family) and is emulated here as an alternate mode rather than a separate
+core.
+
+The ColecoVision could also be expanded with the **Super Game Module (SGM)**, which added extra RAM
+and improved sound. Some software in this core's library targets that expanded hardware; the "RAM
+Size" option below controls this.
+
+## Installation
+* Copy the *.rbf file to the /_Console directory of the system SD card.
+* Place ROMs into the /games/Coleco folder.
+
+## Supported Filetypes
+* `.col` / `.bin` / `.rom` files for the Coleco system
+* `.sg` files for the SG-1000 system
+
+## Controls
+
+The ColecoVision hand controller has a 4-directional disc, two side fire buttons, and a
+12-button keypad (0-9, `*`, `#`). The Super Action Controller variant adds a spinner and two extra
+buttons ("Purple Tr" and "Blue Tr"), which this core also exposes for compatibility.
+
+A standard gamepad covers the D-pad and both fire buttons directly; the keypad is best handled via
+the keyboard hybrid described below, since most controllers don't have enough buttons to map all 12
+keys comfortably.
+
+| ColecoVision    | MiSTer Suggested    |
+|-----------------|---------------------|
+| Disc Up         | D-Pad Up            |
+| Disc Down       | D-Pad Down          |
+| Disc Left       | D-Pad Left          |
+| Disc Right      | D-Pad Right         |
+| Fire 1          | A / South           |
+| Fire 2          | B / East            |
+| 0-9, *, #       | (keyboard or remap) |
+| Purple Tr (SAC) | (remap as needed)   |
+| Blue Tr (SAC)   | (remap as needed)   |
+
+Gamepad remapping is available in the MiSTer menu under "Define Coleco buttons."
+
+### Keyboard Keypad Mapping
+
+Most ColecoVision games only need the keypad briefly, to pick a skill level or start the game, but a
+few, such as War Games, use it during actual play. Keyboard keys are mapped directly to the
+controller keypad via scancode, so a standard gamepad without a keypad can still play the full
+library.
+
+| Keypad | P1 Keyboard | P2 Keyboard |
+|--------|-------------|-------------|
+| 0      | X           | .           |
+| 1      | 1           | 8           |
+| 2      | 2           | 9           |
+| 3      | 3           | 0           |
+| 4      | Q           | I           |
+| 5      | W           | O           |
+| 6      | E           | P           |
+| 7      | A           | K           |
+| 8      | S           | L           |
+| 9      | D           | ;           |
+| *      | Z           | ,           |
+| #      | C           | /           |
+
+P1 and P2 use entirely separate physical keys, so both keypads can be used at once on a single
+keyboard without conflict. Advanced users may wish to use a standalone numeric keypad, using the
+Button/Key remap option if a change to the mapping is desired.
+
+## Options
+
+| Option         | Description                                                                                                |
+|----------------|------------------------------------------------------------------------------------------------------------|
+| Joysticks swap | Swaps player 1 and player 2 controller inputs.                                                             |
+| RAM Size       | 1KB (stock ColecoVision), 8KB, or SGM (Super Game Module). Set this to match what the loaded game expects. |
+
+## Save states (8 slots)
 
 You can freeze the game exactly where it is and pick it up later, at eight
 different points. It works for SG-1000 games as well as ColecoVision ones.
@@ -88,7 +160,13 @@ user LED lights up - that is the machine standing still, not a crash.
 * Sound may click once when a state is loaded, and the top line of sprites can
   be drawn one scanline late. Both are gone within a frame.
 
-### Credits
+## Changelog 20261129
+
+- Added keyboard-to-keypad hybrid input for players 1 and 2 (12-key numeric keypad via `ps2_key`
+  scancode decode, OR'd into the existing joystick-based keypad input so real keypad-adapter
+  controllers are unaffected)
+
+## Credits
 
 Original core https://github.com/wsoltys/mist-cores/tree/master/fpga_colecovision
 
