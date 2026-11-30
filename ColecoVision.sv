@@ -185,6 +185,54 @@ hps_io #(.CONF_STR(CONF_STR)) hps_io
 	.sd_buff_wr(sd_buff_wr)
 );
 
+// P1 keyboard-to-keypad decode
+reg [11:0] kb1_keys; // bit0=key_0 ... bit9=key_9, bit10=*, bit11=#
+reg        old_state;
+
+always @(posedge clk_sys) begin
+    old_state <= ps2_key[10];
+    if (old_state != ps2_key[10]) begin
+        case (ps2_key[8:0])
+            9'h016: kb1_keys[1]  <= ps2_key[9]; // 1 -> 1
+            9'h01E: kb1_keys[2]  <= ps2_key[9]; // 2 -> 2
+            9'h026: kb1_keys[3]  <= ps2_key[9]; // 3 -> 3
+            9'h015: kb1_keys[4]  <= ps2_key[9]; // Q -> 4
+            9'h01D: kb1_keys[5]  <= ps2_key[9]; // W -> 5
+            9'h024: kb1_keys[6]  <= ps2_key[9]; // E -> 6
+            9'h01C: kb1_keys[7]  <= ps2_key[9]; // A -> 7
+            9'h01B: kb1_keys[8]  <= ps2_key[9]; // S -> 8
+            9'h023: kb1_keys[9]  <= ps2_key[9]; // D -> 9
+            9'h01A: kb1_keys[10] <= ps2_key[9]; // Z -> *
+            9'h022: kb1_keys[0]  <= ps2_key[9]; // X -> 0
+            9'h021: kb1_keys[11] <= ps2_key[9]; // C -> #
+        endcase
+    end
+end
+
+// P2 keyboard-to-keypad decode
+reg [11:0] kb2_keys; // bit0=key_0 ... bit9=key_9, bit10=*, bit11=#
+reg        old_state2;
+
+always @(posedge clk_sys) begin
+    old_state2 <= ps2_key[10];
+    if (old_state2 != ps2_key[10]) begin
+        case (ps2_key[8:0])
+            9'h03E: kb2_keys[1]  <= ps2_key[9]; // 8 -> 1
+            9'h046: kb2_keys[2]  <= ps2_key[9]; // 9 -> 2
+            9'h045: kb2_keys[3]  <= ps2_key[9]; // 0 -> 3
+            9'h043: kb2_keys[4]  <= ps2_key[9]; // I -> 4
+            9'h044: kb2_keys[5]  <= ps2_key[9]; // O -> 5
+            9'h04D: kb2_keys[6]  <= ps2_key[9]; // P -> 6
+            9'h042: kb2_keys[7]  <= ps2_key[9]; // K -> 7
+            9'h04B: kb2_keys[8]  <= ps2_key[9]; // L -> 8
+            9'h04C: kb2_keys[9]  <= ps2_key[9]; // ; -> 9
+            9'h041: kb2_keys[10] <= ps2_key[9]; // , -> *
+            9'h049: kb2_keys[0]  <= ps2_key[9]; // . -> 0
+            9'h04A: kb2_keys[11] <= ps2_key[9]; // / -> #
+        endcase
+    end
+end
+
 /////////////////  RESET  /////////////////////////
 
 wire reset = RESET | status[0] | buttons[1] | ioctl_download;
@@ -507,8 +555,12 @@ assign sd_blk_cnt[0] = 0;
 
 ////////////////  Control  ////////////////////////
 
-wire [0:19] keypad0 = {joya[8],joya[9],joya[10],joya[11],joya[12],joya[13],joya[14],joya[15],joya[16],joya[17],joya[6],joya[7],joya[18],joya[19],joya[3],joya[2],joya[1],joya[0],joya[4],joya[5]};
-wire [0:19] keypad1 = {joyb[8],joyb[9],joyb[10],joyb[11],joyb[12],joyb[13],joyb[14],joyb[15],joyb[16],joyb[17],joyb[6],joyb[7],joyb[18],joyb[19],joyb[3],joyb[2],joyb[1],joyb[0],joyb[4],joyb[5]};
+// OR into the existing keypad bit positions before keypad0/keypad1 are built
+wire [19:0] joya_kb = joya | {2'b0, kb1_keys[9:0], kb1_keys[11], kb1_keys[10], 6'b0};
+wire [19:0] joyb_kb = joyb | {2'b0, kb2_keys[9:0], kb2_keys[11], kb2_keys[10], 6'b0};
+
+wire [0:19] keypad0 = {joya_kb[8],joya_kb[9],joya_kb[10],joya_kb[11],joya_kb[12],joya_kb[13],joya_kb[14],joya_kb[15],joya_kb[16],joya_kb[17],joya_kb[6],joya_kb[7],joya_kb[18],joya_kb[19],joya_kb[3],joya_kb[2],joya_kb[1],joya_kb[0],joya_kb[4],joya_kb[5]};
+wire [0:19] keypad1 = {joyb_kb[8],joyb_kb[9],joyb_kb[10],joyb_kb[11],joyb_kb[12],joyb_kb[13],joyb_kb[14],joyb_kb[15],joyb_kb[16],joyb_kb[17],joyb_kb[6],joyb_kb[7],joyb_kb[18],joyb_kb[19],joyb_kb[3],joyb_kb[2],joyb_kb[1],joyb_kb[0],joyb_kb[4],joyb_kb[5]};
 wire [0:19] keypad[2] = '{keypad0,keypad1};
 
 reg [3:0] ctrl1[2] = '{'0,'0};
