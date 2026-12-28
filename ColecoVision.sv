@@ -58,8 +58,8 @@ video_freak video_freak
 parameter CONF_STR = {
 	"Coleco;;",
 	"-;",
-	"F,COLBINROM;",
-	"F,SG,Load SG-1000;",
+	"F1,COLBINROM;",
+	"F2,SG,Load SG-1000;",
 	"-;",
 	"O12,Aspect ratio,Original,Full Screen,[ARC1],[ARC2];",
 	"O79,Scandoubler Fx,None,HQ2x,CRT 25%,CRT 50%;",
